@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>새로운 트친 사귀기</title>
+<style>
+  @font-face {
+    font-family: 'SchoolSafetyBookmark';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2510-1@1.0/HakgyoansimChaekgalpiR.woff2') format('woff2');
+    font-weight: normal;
+    font-display: swap;
+  }
+  :root {
+    color-scheme: light;
+    --bg: #B4EE9A;
+    --card: #F7FFF0;
+    --text: #1a2e12;
+    --muted: #4f6b41;
+    --accent: #2f8a1e;
+    --accent-dark: #256d18;
+    --accent-soft: #C9F2B0;
+    --danger: #d64545;
+    --mine: #FF9DB5;
+    --theirs: #FFE1E8;
+    --line: #cfe8bb;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: 'SchoolSafetyBookmark', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+  }
+  #app {
+    width: 100%;
+    max-width: 560px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header .status { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+  .screen { display: none; flex: 1; flex-direction: column; padding: 20px; }
+  .screen.active { display: flex; }
+
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 16px; line-height: 1.5; }
+
+  .head-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .count { font-size: 14px; font-weight: 700; color: var(--accent-dark); }
+  .online { font-size: 13px; font-weight: 600; color: var(--accent-dark); margin: -8px 0 12px; }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tags label {
+    flex: 0 0 calc((100% - 16px) / 3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 6px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    font-size: 14px;
+    line-height: 1.25;
+    text-align: center;
+    word-break: keep-all;
+    user-select: none;
+  }
+  .tags input { display: none; }
+  .tags label:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .bottom-bar {
+    margin: 16px -20px 0;
+    padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+
+  button {
+    font: inherit;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.secondary { background: var(--accent-soft); color: var(--accent-dark); }
+  #startBtn {
+    display: block;
+    width: 100%;
+    height: 56px;
+    margin: 0;
+    padding: 0 28px;
+    background: var(--mine);
+    color: #3d1426;
+    border: none;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 3px 0 var(--accent-dark);
+  }
+  #startBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-dark); }
+  button.danger { background: var(--danger); }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; }
+
+  #waitingBox {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--muted);
+  }
+  .dots::after {
+    content: "";
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0% { content: ""; }
+    25% { content: "."; }
+    50% { content: ".."; }
+    75% { content: "..."; }
+  }
+
+  #log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 300px;
+  }
+  .board-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  #boardText {
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+  }
+  #boardText { resize: none; }
+  .board-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+  #boardSubmit {
+    height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .board-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1; }
+  .haej-banner { background: #FFE14D; border: 2px solid #2F6FDE; border-radius: 12px; padding: 12px 14px; }
+  .haej-banner[hidden] { display: none; }
+  .haej-title { font-size: 15px; font-weight: 500; color: #1B4BA8; }
+  .haej-body { font-size: 13px; color: #1B4BA8; margin-top: 4px; line-height: 1.6; }
+  .haej-btn { display: inline-block; margin-top: 10px; background: #2F6FDE; color: #fff; border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 500; text-decoration: none; }
+  .board-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .board-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .board-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: var(--text); }
+  .board-report {
+    margin-top: 8px;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  #boardOpenBtn { width: 100%; height: 44px; margin-bottom: 8px; }
+  #boardBackBtn { display: none; }
+  .req-box[hidden] { display: none; }
+  .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .subtab { flex: 1; background: #fff; border: 2px solid var(--mine); border-radius: 10px; padding: 8px 4px; font-size: 14px; color: #000; }
+  .subtab.on { background: #FFD8DF; color: #993556; }
+  .subtab .badge { margin-left: 2px; }
+  .inbox-text { font-size: 14px; font-weight: 400; margin-top: 4px; white-space: pre-wrap; word-break: keep-all; }
+  .inline-form { display: flex; gap: 6px; margin: 6px 0 10px; }
+  .inline-form[hidden] { display: none; }
+  .inline-form input { flex: 1; min-width: 0; }
+  .thread-row { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid var(--mine); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; color: #000; }
+  .thread-row small { display: block; color: #777; font-size: 12px; margin-top: 2px; }
+  .note-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .note-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .note-del { font-size: 12px; background: transparent; border: none; color: #888; text-decoration: underline; padding: 2px 4px; margin: 0 0 6px auto; display: block; cursor: pointer; }
+  .thread-back { background: #fff; border: 2px solid var(--mine); border-radius: 10px; padding: 6px 12px; font-size: 13px; color: #000; margin-bottom: 10px; }
+  .bubble { max-width: 80%; padding: 8px 10px; border-radius: 12px; margin: 6px 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: keep-all; }
+  .bubble.theirs { background: #fff; border: 2px solid var(--mine); }
+  .bubble.mine { background: #FFD8DF; margin-left: auto; }
+  .bubble-meta { font-size: 11px; color: #555; }
+  .bubble-meta.mine { text-align: right; }
+  .req-box { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px; }
+  .req-box h3 { margin: 0 0 4px; padding-bottom: 8px; border-bottom: 1px solid #ddd; font-size: 15px; }
+  .req-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #eee; }
+  .req-item:first-of-type { border-top: none; }
+  .req-label { font-size: 14px; font-weight: 600; }
+  .req-preview { font-size: 12px; color: #666; font-weight: 400; margin-top: 2px; }
+  .req-item button { margin-left: 6px; padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+  .board-actions { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+  .board-chat {
+    height: 30px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-dd { position: relative; margin: 4px 0 8px; }
+  .tag-dd-btn { width: 100%; background: #fff; color: #333; border: 1px solid #ccc; text-align: left; font-weight: 500; padding: 10px 12px; border-radius: 10px; }
+  .tag-dd-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #ccc; border-radius: 10px; max-height: 260px; overflow: auto; padding: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+  .tag-dd-list label { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 400; }
+  .tag-dd-list label:hover { background: #f3f3f3; }
+  #boardFilter {
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+  }
+  .tag-chip {
+    flex: 0 0 auto;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tag-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .board-comments {
+    margin-top: 8px;
+    border-top: 1px dashed var(--line);
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .board-comments[hidden] { display: none; }
+  .comment { font-size: 13px; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .comment b { color: var(--muted); font-weight: 600; margin-right: 6px; }
+  .comment-form { display: flex; gap: 6px; }
+  .comment-form input {
+    flex: 1;
+    font: inherit;
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+  }
+  .comment-form button {
+    height: 34px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .board-tools { display: flex; gap: 8px; align-items: center; }
+  .board-tools #boardFilter { flex: 1; }
+  .board-tools .tag-chip { height: 40px; white-space: nowrap; }
+  #mineBtn {
+    background: var(--mine);
+    border-color: var(--mine);
+    color: var(--text);
+    font-weight: 700;
+  }
+  #mineBtn.on {
+    background: #FF7FA0;
+    border-color: #FF7FA0;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: 16px;
+    transform: translateX(-50%);
+    background: var(--accent-dark);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  .toast[hidden] { display: none; }
+  .chat-top { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  .chat-top #leaveBtn { width: auto; padding: 6px 12px; font-size: 13px; }
+  .typing { font-size: 13px; color: var(--accent-dark); font-weight: 600; padding: 0 4px 6px; }
+  .sys {
+    align-self: center;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 6px 0;
+  }
+  .bubble {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.45;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .bubble.me { align-self: flex-end; background: var(--mine); color: #3d1426; border: 2px solid var(--theirs); border-bottom-right-radius: 4px; }
+  .bubble.them { align-self: flex-start; background: var(--theirs); color: #3d1426; border: 2px solid var(--mine); border-bottom-left-radius: 4px; }
+
+  form#sendForm {
+    display: flex;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  #input {
+    flex: 1;
+    font: inherit;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    outline: none;
+    min-width: 0;
+  }
+  #input:focus { border-color: var(--accent); }
+  #sendForm button { flex: 0 0 auto; }
+
+  .chat-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .chat-actions button { flex: 1; padding: 10px; font-size: 14px; }
+
+  footer.notice {
+    margin-top: auto;
+    padding: 12px 20px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    line-height: 1.5;
+  }
+  @media (max-width: 480px) {
+    .screen { padding: 16px; }
+    .bubble { max-width: 85%; }
+    .bottom-bar { margin: 16px -16px 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+  }
+
+  /* ===== 입장 공지 팝업 ===== */
+  .ad-card { background: #FFD8DF; border: 2px solid #FF9DB5; border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center; }
+  .ad-tag { font-size: 11px; color: #993556; text-align: left; }
+  .ad-card img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 15%; border-radius: 10px; display: block; margin: 6px 0 8px; background: #fff; }
+  .ad-title { font-size: 15px; font-weight: 600; color: #000; }
+  .ad-body { font-size: 13px; color: #333; margin-top: 4px; white-space: pre-line; }
+  .ad-pop { position: fixed; inset: 0; z-index: 105; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20, 45, 10, 0.45); }
+  .ad-pop[hidden] { display: none; }
+  .ad-pop-box { width: 100%; max-width: 360px; background: #FFD8DF; border-radius: 18px; padding: 14px; }
+  .ad-pop-box .ad-card { margin-bottom: 8px; }
+  .ad-pop-box .ad-card img { width: 300px; height: 300px; aspect-ratio: 1 / 1; margin: 6px auto 8px; }
+  .ad-pop-notice { font-size: 12px; color: #993556; text-align: left; margin: 0 0 6px 4px; line-height: 1.5; }
+  .ad-pop-notice a { color: #993556; font-weight: 600; text-decoration: underline; }
+  .ad-pop-close { width: 100%; height: 42px; border: none; border-radius: 12px; background: #fff; color: #993556; font-size: 14px; }
+
+  /* ===== 사진 같은 질감 테마 (연두 색은 그대로, 빛과 질감과 그림자 추가) ===== */
+  body {
+    background:
+      radial-gradient(120% 80% at 15% 0%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 55%),
+      radial-gradient(90% 70% at 100% 100%, rgba(47,138,30,0.18) 0%, rgba(47,138,30,0) 60%),
+      var(--bg);
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.18;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.2  0 0 0 0 0.05  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    z-index: 0;
+  }
+  #app { position: relative; z-index: 1; }
+  .board-item, .req-box {
+    background: rgba(247, 255, 240, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 8px 22px rgba(30, 80, 15, 0.16), 0 1px 2px rgba(30, 80, 15, 0.08);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .bubble { box-shadow: 0 4px 12px rgba(30, 80, 15, 0.14); }
+  .tag-dd-list { box-shadow: 0 12px 28px rgba(30, 80, 15, 0.22); }
+  .tabbar { display: none; background: rgba(247, 255, 240, 0.96); border-bottom: 1px solid var(--line); }
+  body.with-tabs .tabbar { display: flex; }
+  .write-box { background: #fff; color: var(--accent-dark); border: 2px solid var(--accent); border-radius: 10px; padding: 8px 14px; font-weight: 700; box-shadow: none; }
+  .tab { flex: 1; height: 56px; background: transparent; color: var(--muted); border-radius: 0; font-weight: 600; box-shadow: none; }
+  .tab.on { color: var(--accent-dark); box-shadow: none; }
+  .count-box { margin: 8px 14px 0; padding: 0 0 12px; color: #000; }
+  .count-box #countOnline { font-size: 14px; line-height: 1.6; }
+  .count-box #countOnline b, .count-posts b { color: #000; font-weight: 500; }
+  .count-posts { font-size: 13px; margin-top: 2px; }
+  #tabRequests, #tabRequests.on { background: #FFD8DF; color: #993556; box-shadow: none; }
+  body.requests-pink { background-color: #FFD8DF; }
+  body.requests-pink #app, body.requests-pink header { background: #FFD8DF; }
+  .badge { display: inline-block; min-width: 20px; padding: 1px 6px; margin-left: 4px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+  .search-row { display: flex; gap: 6px; margin: 8px 0; }
+  .search-row input { flex: 1; min-width: 0; height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: inherit; background: #fff; }
+  .search-row button { height: 40px; padding: 0 14px; }
+
+  .comment-chat { margin-left: 8px; height: auto; padding: 4px 8px; font-size: 12px; border-radius: 8px; }
+
+  .board-text.clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .more-btn { background: transparent; color: var(--accent-dark); padding: 2px 0; margin: 0 0 4px; font-size: 13px; font-weight: 600; box-shadow: none; border: none; border-radius: 0; height: auto; }
+  .more-btn[hidden] { display: none; }
+
+  /* 초록 박스는 그림자 대신 핑크 테두리선 */
+  .board-item, .req-box, .write-box {
+    box-shadow: none;
+    border: 2px solid var(--mine);
+  }
+  /* 글 본문: 한글 단어가 중간에서 끊기지 않도록 */
+  .board-text { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.6; }
+  /* 입장 안내 팝업: 가운데 정렬 */
+</style>
+</head>
+<body class="with-tabs">
+<div id="app">
+  <header>
+    <span>새로운 트친 사귀기</span>
+    <span class="status" id="status">연결 원활</span>
+  </header>
+  <div class="count-box" id="countBox">
+    <div id="countOnline" hidden></div>
+    <div id="countPosts" class="count-posts"></div>
+  </div>
+  <nav class="tabbar" id="tabbar">
+    <button type="button" class="tab on" id="tabRequests">대화 요청 <span id="reqBadge" class="badge" hidden>0</span></button>
+    <button type="button" class="tab" id="tabBoard">트친 만들기</button>
+  </nav>
+
+
+  <!-- 1. 관심사 선택 화면 -->
+  <section class="screen" id="screenStart">
+    <div class="head-row">
+      <h2>관심사를 골라 주세요</h2>
+      <span class="count" id="count">선택 0/3</span>
+    </div>
+    <p class="hint">같은 관심사를 가진 사람과 먼저 연결돼요. 최대 3개까지 고를 수 있어요. 고르지 않으면 아무나 랜덤으로 연결돼요.</p>
+    <div class="online" id="online">지금 접속 중 · 확인 중</div>
+    <div class="tags" id="tags"></div>
+    <footer class="notice">
+      대화는 익명으로 진행되며 서버에 저장되지 않아요. 개인 정보(이름, 연락처, 학교, 주소 등)는 공유하지 마세요.
+      이 서비스는 만 14세 이상만 이용할 수 있어요.
+    </footer>
+    <div class="bottom-bar">
+      <button class="secondary" id="boardOpenBtn">튕겼다면 여기로</button>
+      <button id="startBtn">채팅시작</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- 0. 대화 요청 (메인 화면) -->
+  <section class="screen active" id="screenRequests">
+    <div class="sub-tabs">
+      <button type="button" class="subtab on" data-sub="req">대화 요청 <span id="subReqBadge" class="badge" hidden>0</span></button>
+      <button type="button" class="subtab" data-sub="cmt">댓글 <span id="subCmtBadge" class="badge" hidden>0</span></button>
+      <button type="button" class="subtab" data-sub="note">쪽지 <span id="subNoteBadge" class="badge" hidden>0</span></button>
+    </div>
+    <div id="panelReq">
+      <h2>대화 요청</h2>
+      <p class="hint">누군가 내 글을 보고 대화를 요청하면 여기에 떠요. 수락하면 바로 연결돼요.</p>
+      <div id="reqBox" class="req-box">
+        <div id="reqList"></div>
+      </div>
+      <p id="reqEmpty" class="hint">아직 받은 대화 요청이 없어요.</p>
+    </div>
+    <div id="panelCmt" hidden>
+      <div id="cmtList"></div>
+      <p id="cmtEmpty" class="hint">내 글에 달린 댓글이 여기에 떠요.</p>
+    </div>
+    <div id="panelNote" hidden>
+      <h2>받은 쪽지함</h2>
+      <div id="noteList"></div>
+      <p id="noteEmpty" class="hint">받은 쪽지가 여기에 떠요. 상대가 접속해 있지 않아도 24시간 동안 보관돼요.</p>
+    </div>
+  </section>
+
+  <!-- 1-2. 트친 만들기 (글 목록) -->
+  <section class="screen" id="screenBoard">
+    <div class="head-row">
+      <h2>트친 만들기</h2>
+      <button type="button" id="writeOpenBtn" class="write-box">글쓰기</button>
+    </div>
+    <form id="searchForm" class="search-row">
+      <input id="searchInput" type="search" placeholder="검색어나 #해시태그 (두 글자 이상)" maxlength="30">
+      <button type="submit">검색</button>
+      <button type="button" class="secondary" id="searchClear">전체</button>
+    </form>
+    <div class="board-tools">
+      <select id="boardFilter"></select>
+      <button type="button" class="tag-chip" id="mineBtn">내 글만 보기</button>
+    </div>
+    <div id="haejBanner" class="haej-banner" hidden>
+      <div class="haej-title" id="haejTitle">해쩜 트친 찾기는 전용 사이트에서 더 편해요</div>
+      <div class="haej-body" id="haejBody">해쩜 트친을 찾는다면 전용 사이트에서 랜덤 채팅/트친장터 기능을 사용해보세요.</div>
+      <a class="haej-btn" href="https://34-50-38-29.nip.io/" target="_blank" rel="noopener">해쩜 전용 사이트 가기 ↗</a>
+    </div>
+    <div id="boardList" class="board-list"></div>
+  </section>
+
+  <!-- 1-3. 글쓰기 -->
+  <section class="screen" id="screenWrite">
+    <div class="chat-top">
+      <button class="secondary" id="writeBackBtn">취소</button>
+    </div>
+    <h2>글쓰기</h2>
+    <p class="hint">트위터 아이디(@아이디)는 쓸 수 있지만 링크와 전화번호는 올릴 수 없어요.</p>
+    <form id="boardForm" class="board-form">
+      <p class="hint">관심사를 1~3개 골라 주세요. 고른 관심사마다 글이 보여요.</p>
+      <div class="tag-dd">
+        <button type="button" id="tagDdBtn" class="tag-dd-btn">관심사 고르기 (0/3) ▾</button>
+        <div id="tagDdList" class="tag-dd-list" hidden></div>
+      </div>
+      <textarea id="boardText" maxlength="200" rows="3" placeholder="예: 방금 튕겼는데 음악 얘기하실 분 #음악"></textarea>
+      <div class="board-row">
+        <span id="boardCount">0/200</span>
+        <button type="submit" id="boardSubmit">등록</button>
+      </div>
+    </form>
+  </section>
+
+
+  <!-- 2. 대기 화면 -->
+  <section class="screen" id="screenWaiting">
+    <div id="waitingBox">
+      <p>상대를 찾는 중<span class="dots"></span></p>
+      <p class="hint" style="margin-top:10px">20초 안에 관심사가 맞는 사람이 없으면 랜덤으로 연결돼요.</p>
+    </div>
+    <button class="secondary" id="cancelBtn">취소</button>
+  </section>
+
+  <!-- 3. 채팅 화면 -->
+  <section class="screen" id="screenChat">
+    <div class="chat-top">
+      <button class="secondary" id="leaveBtn">대화 나가기</button>
+    </div>
+    <div id="log"></div>
+    <div class="typing" id="typing" hidden>상대방이 입력 중...</div>
+    <form id="sendForm">
+      <input id="input" type="text" maxlength="500" placeholder="메시지를 입력하세요" autocomplete="off">
+      <button type="submit" id="sendBtn">보내기</button>
+    </form>
+  </section>
+</div>
+<script>
+(function () {
+  const INTERESTS = [
+    '영화/드라마', '음악', '여돌', '남돌', '뮤지컬/연극', '서바이벌 예능', '애니', '웹툰/웹소설', '책/독서', '프로게이머', '게임', '일상',
+    '뷰티', '직장인', '대학생', '고등학생', '1차/자캐/커뮤', '2차', '드림', '해쩜',
+    '국쩜', '배우', '마블', '스타워즈', 'BL', 'GL', '스포츠', '코스프레', '잡덕',
+    '리버 카트라이트', '버튜버', 'HL', 'F1', '보카로', '국내밴드', '해외밴드',
+    '수공예/다꾸', '케이드 오베론', '취준생', '버추얼', '국힙', '공부', '유튜버', '앵챗', '패션', '역사', '중드', 'RGCU',
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const statusEl = $('status');
+  const log = $('log');
+
+  let ws = null;
+  let pingTimer = null;
+  let state = 'idle'; // idle | waiting | chatting
+  let selected = [];
+
+  function updateCount() {
+    const n = document.querySelectorAll('#tags input:checked').length;
+    $('count').textContent = '선택 ' + n + '/3';
+  }
+
+  // 관심사 체크박스 만들기
+  sortedInterests().forEach((tag) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = tag;
+    const span = document.createElement('span');
+    span.textContent = tag;
+    label.append(input, span);
+    input.addEventListener('change', () => {
+      if (input.checked && document.querySelectorAll('#tags input:checked').length > 3) {
+        input.checked = false;
+        alert('관심사는 최대 3개까지 고를 수 있어요.');
+      }
+      updateCount();
+    });
+    $('tags').append(label);
+  });
+
+  function showScreen(name) {
+    ['screenStart', 'screenWaiting', 'screenChat', 'screenBoard', 'screenRequests', 'screenWrite'].forEach((id) => {
+      $(id).classList.toggle('active', id === name);
+    });
+    document.body.classList.toggle('with-tabs', name === 'screenRequests' || name === 'screenBoard');
+    document.body.classList.toggle('requests-pink', name === 'screenRequests');
+  }
+
+  // 접속자가 이 수 이상이면 "사용자가 많아 불안정" 으로 표시
+  const CROWD_THRESHOLD = 10000;
+  let lastOnline = 0;
+  function healthText() {
+    const who = lastOnline ? ' · 접속 ' + lastOnline + '명' : '';
+    if (!ws || ws.readyState !== 1) return '연결 불안정' + who;
+    if (lastOnline >= CROWD_THRESHOLD) return '사용자가 많아 연결이 불안정해요' + who;
+    return '연결 원활' + who;
+  }
+  function refreshHealth() {
+    if (state === 'idle') statusEl.textContent = healthText();
+  }
+
+  function setState(next, text) {
+    state = next;
+    statusEl.textContent = next === 'idle' ? healthText() : text;
+  }
+
+  let typingTimer = null;
+  let lastTypingSent = 0;
+  function hideTyping() {
+    clearTimeout(typingTimer);
+    $('typing').hidden = true;
+  }
+  $('input').addEventListener('input', () => {
+    const now = Date.now();
+    if (state === 'chatting' && now - lastTypingSent > 2000) {
+      send({ type: 'typing' });
+      lastTypingSent = now;
+    }
+  });
+
+  function addSys(text) {
+    const d = document.createElement('div');
+    d.className = 'sys';
+    d.textContent = text;
+    log.append(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function addBubble(text, mine) {
+    const d = document.createElement('div');
+    d.className = 'bubble ' + (mine ? 'me' : 'them');
+    d.textContent = text;
+    log.append(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function clearLog() {
+    log.textContent = '';
+  }
+
+  function url() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    return proto + '://' + location.host + '/';
+  }
+
+  // 채팅 중 연결이 끊기면 같은 ID로 다시 연결해서 이전 상대와 이어져요
+  const MAX_RECONNECT = 8;
+  let reconnectTries = 0;
+  let reconnectFrom = 'chatting';
+
+  function startReconnect(from) {
+    if (state === 'reconnecting') return;
+    reconnectFrom = from || 'chatting';
+    reconnectTries = 0;
+    setState('reconnecting', '다시 연결 중');
+    hideTyping();
+    if (reconnectFrom === 'chatting') addSys('연결이 잠깐 끊겼어요. 다시 연결하는 중...');
+    scheduleReconnect();
+  }
+
+  function scheduleReconnect() {
+    reconnectTries++;
+    if (reconnectTries > MAX_RECONNECT) {
+      giveUpReconnect();
+      return;
+    }
+    const delay = Math.min(1000 * 2 ** (reconnectTries - 1), 8000);
+    setTimeout(() => {
+      if (state !== 'reconnecting') return;
+      connect(() => send({ type: 'resume', clientId: getClientId() }));
+    }, delay);
+  }
+
+  function giveUpReconnect() {
+    const wasChatting = reconnectFrom === 'chatting';
+    setState('idle', '연결 끊김');
+    hideTyping();
+    showScreen('screenRequests');
+    if (wasChatting) alert('연결이 끊어져서 대화를 이어갈 수 없어요.');
+  }
+
+  function connect(onOpen) {
+    if (ws && ws.readyState <= 1) {
+      onOpen();
+      return;
+    }
+    ws = new WebSocket(url());
+    ws.onopen = () => {
+      refreshHealth();
+      send({ type: 'hello', clientId: getClientId() });
+      pingTimer = setInterval(() => send({ type: 'ping' }), 25000);
+      onOpen();
+    };
+    ws.onmessage = (e) => handle(JSON.parse(e.data));
+    ws.onclose = () => {
+      clearInterval(pingTimer);
+      refreshHealth();
+      if (state === 'reconnecting') {
+        scheduleReconnect();
+        return;
+      }
+      if (state === 'chatting' || state === 'waiting') {
+        startReconnect(state);
+        return;
+      }
+      if (state !== 'idle') {
+        setState('idle', '연결 끊김');
+        showScreen('screenRequests');
+      }
+      // 대기 화면에서 끊기면 잠시 뒤 다시 연결해서 접속자 수를 계속 받아요
+      setTimeout(() => {
+        if (state === 'idle' && (!ws || ws.readyState !== 1)) connect(() => {});
+      }, 3000);
+    };
+    ws.onerror = () => {
+      setState('idle', '연결 오류');
+    };
+  }
+
+  function send(obj) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+  }
+
+  let requests = [];
+  let cmtItems = [];
+  let noteItems = [];
+  let blockItems = [];
+  let subTab = 'req';
+  function mkBtn(label, cls, fn) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (cls) b.className = cls;
+    b.textContent = label;
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function inlineForm(placeholder, onSend) {
+    const form = document.createElement('form');
+    form.className = 'inline-form';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 200;
+    input.placeholder = placeholder;
+    input.autocomplete = 'off';
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.textContent = '보내기';
+    form.append(input, submit);
+    form.hidden = true;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      onSend(text);
+      input.value = '';
+      form.hidden = true;
+    });
+    return form;
+  }
+  function seenAt(key) {
+    try {
+      return Number(localStorage.getItem(key)) || 0;
+    } catch {
+      return 0;
+    }
+  }
+  function markSeen(key) {
+    try {
+      localStorage.setItem(key, String(Date.now()));
+    } catch {
+      // 저장이 안 되면 그냥 넘어갑니다
+    }
+  }
+  function unseenCount(list, key) {
+    const t = seenAt(key);
+    return list.filter((x) => x.at > t && !x.mine).length;
+  }
+  function setBadge(id, n) {
+    const el = $(id);
+    el.hidden = n === 0;
+    el.textContent = n;
+  }
+  function renderInbox() {
+    const cl = $('cmtList');
+    cl.textContent = '';
+    $('cmtEmpty').hidden = cmtItems.length > 0;
+    cmtItems.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'req-item';
+      const label = document.createElement('div');
+      label.className = 'req-label';
+      label.textContent = c.nick + '님이 댓글을 남겼어요';
+      const prev = document.createElement('div');
+      prev.className = 'req-preview';
+      prev.textContent = '내 글: ' + c.preview;
+      const body = document.createElement('div');
+      body.className = 'inbox-text';
+      body.textContent = c.text;
+      label.append(prev, body);
+      const btns = document.createElement('div');
+      const nf = inlineForm('쪽지 내용', (text) => connect(() => send({ type: 'note_send', postId: c.postId, commentId: c.cid, text })));
+      btns.append(
+        mkBtn('채팅 신청', '', () => connect(() => send({ type: 'comment_chat', postId: c.postId, commentId: c.cid }))),
+        mkBtn('쪽지', 'secondary', () => { nf.hidden = !nf.hidden; }),
+      );
+      row.append(label, btns);
+      cl.append(row, nf);
+    });
+    renderNotes();
+    setBadge('subCmtBadge', unseenCount(cmtItems, 'grass_seen_cmt'));
+    setBadge('subNoteBadge', unseenCount(noteItems, 'grass_seen_note'));
+  }
+  let openThread = null;
+  function renderNotes() {
+    const nl = $('noteList');
+    nl.textContent = '';
+    if (openThread === null) {
+      const groups = new Map();
+      noteItems.forEach((n) => {
+        if (!groups.has(n.tid)) groups.set(n.tid, []);
+        groups.get(n.tid).push(n);
+      });
+      const threads = [...groups.values()].sort((a, b) => b[b.length - 1].at - a[a.length - 1].at);
+      $('noteEmpty').hidden = threads.length > 0;
+      threads.forEach((msgs) => {
+        const last = msgs[msgs.length - 1];
+        const other = [...msgs].reverse().find((m) => !m.mine);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'thread-row';
+        btn.textContent = other ? other.nick + '님과의 대화' : '보낸 쪽지';
+        const sub = document.createElement('small');
+        sub.textContent = (last.mine ? '나: ' : '') + last.text.slice(0, 40);
+        btn.append(sub);
+        btn.addEventListener('click', () => {
+          openThread = msgs[0].tid;
+          renderNotes();
+        });
+        nl.append(btn);
+      });
+      if (blockItems.length) {
+        const h = document.createElement('div');
+        h.className = 'req-label';
+        h.textContent = '차단한 사람';
+        nl.append(h);
+        blockItems.forEach((b) => {
+          const row = document.createElement('div');
+          row.className = 'thread-row';
+          row.textContent = b.nick + '님';
+          row.append(mkBtn('차단 풀기', 'secondary', () => {
+            if (!confirm(b.nick + '님 차단을 풀까요?')) return;
+            connect(() => send({ type: 'note_unblock', tid: b.tid }));
+          }));
+          nl.append(row);
+        });
+      }
+    } else {
+      const msgs = noteItems.filter((n) => n.tid === openThread).sort((a, b) => a.at - b.at);
+      const other = [...msgs].reverse().find((m) => !m.mine);
+      const top = document.createElement('div');
+      top.className = 'note-top';
+      top.append(mkBtn('← 쪽지 목록', 'thread-back', () => {
+        openThread = null;
+        renderNotes();
+      }));
+      const tools = document.createElement('div');
+      tools.className = 'note-tools';
+      if (other) {
+        tools.append(mkBtn('차단하기', 'secondary', () => {
+          if (!confirm(other.nick + '님을 차단할까요? 이 사람은 나에게 쪽지를 보낼 수 없고, 나도 이 사람에게 보낼 수 없어요.')) return;
+          const tid = openThread;
+          openThread = null;
+          renderNotes();
+          connect(() => send({ type: 'note_block', tid }));
+        }));
+      }
+      tools.append(mkBtn('대화 지우기', 'secondary', () => {
+        if (!confirm('이 대화를 내 화면에서 지울까요? 상대 화면에는 그대로 남아요.')) return;
+        const tid = openThread;
+        noteItems = noteItems.filter((n) => n.tid !== tid);
+        openThread = null;
+        renderInbox();
+        connect(() => send({ type: 'note_delete', tid }));
+      }));
+      top.append(tools);
+      nl.append(top);
+      const title = document.createElement('div');
+      title.className = 'req-label';
+      title.textContent = other ? other.nick + '님과의 대화' : '보낸 쪽지';
+      nl.append(title);
+      if (!msgs.length) {
+        const gone = document.createElement('p');
+        gone.className = 'hint';
+        gone.textContent = '이 대화의 쪽지가 모두 사라졌어요.';
+        nl.append(gone);
+      }
+      msgs.forEach((m) => {
+        const meta = document.createElement('div');
+        meta.className = 'bubble-meta' + (m.mine ? ' mine' : '');
+        meta.textContent = (m.mine ? '나' : m.nick) + ' · ' + timeAgo(m.at);
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble ' + (m.mine ? 'mine' : 'theirs');
+        bubble.textContent = m.text;
+        const del = mkBtn('삭제', 'note-del', () => {
+          noteItems = noteItems.filter((n) => n.mid !== m.mid);
+          renderInbox();
+          connect(() => send({ type: 'note_delete', mid: m.mid }));
+        });
+        nl.append(meta, bubble, del);
+      });
+      const rf = inlineForm('답장 내용', (text) => connect(() => send({ type: 'note_send', tid: openThread, text })));
+      rf.hidden = false;
+      nl.append(rf);
+    }
+    $('noteEmpty').hidden = noteItems.length > 0 || openThread !== null;
+  }
+  function setSub(name) {
+    subTab = name;
+    document.querySelectorAll('.subtab').forEach((b) => b.classList.toggle('on', b.dataset.sub === name));
+    $('panelReq').hidden = name !== 'req';
+    $('panelCmt').hidden = name !== 'cmt';
+    $('panelNote').hidden = name !== 'note';
+    if (name === 'cmt') markSeen('grass_seen_cmt');
+    if (name === 'note') markSeen('grass_seen_note');
+    renderInbox();
+  }
+  document.querySelectorAll('.subtab').forEach((b) => b.addEventListener('click', () => setSub(b.dataset.sub)));
+
+  function renderRequests() {
+    const box = $('reqBox');
+    const list = $('reqList');
+    list.textContent = '';
+    $('reqEmpty').hidden = requests.length > 0;
+    box.hidden = requests.length === 0;
+    const badge = $('reqBadge');
+    badge.hidden = requests.length === 0;
+    badge.textContent = requests.length;
+    requests.forEach((r) => {
+      const row = document.createElement('div');
+      row.className = 'req-item';
+      const label = document.createElement('div');
+      label.className = 'req-label';
+      label.textContent = r.nick + '님이 대화를 요청했어요';
+      const preview = document.createElement('div');
+      preview.className = 'req-preview';
+      preview.textContent = '내 글: ' + r.preview;
+      label.append(preview);
+      const btns = document.createElement('div');
+      const ok = document.createElement('button');
+      ok.textContent = '수락';
+      ok.addEventListener('click', () => answerRequest(r, true));
+      const no = document.createElement('button');
+      no.className = 'secondary';
+      no.textContent = '거절';
+      no.addEventListener('click', () => answerRequest(r, false));
+      btns.append(ok, no);
+      row.append(label, btns);
+      list.append(row);
+    });
+  }
+
+  function answerRequest(r, accept) {
+    requests = requests.filter((x) => x.reqId !== r.reqId);
+    send({ type: 'board_answer', reqId: r.reqId, accept });
+    renderRequests();
+  }
+
+  function handle(msg) {
+    switch (msg.type) {
+      case 'waiting':
+        setState('waiting', '대기 중');
+        showScreen('screenWaiting');
+        break;
+      case 'matched':
+        clearLog();
+        setState('chatting', '연결됨');
+        showScreen('screenChat');
+        $('input').disabled = false;
+        $('sendBtn').disabled = false;
+        $('input').placeholder = '메시지를 입력하세요';
+        if (msg.shared && msg.shared.length) {
+          addSys('공통 관심사: ' + msg.shared.join(', '));
+        } else {
+          addSys('랜덤으로 연결됐어요. 인사를 건네 보세요!');
+        }
+        $('input').focus();
+        break;
+      case 'msg':
+        hideTyping();
+        addBubble(msg.text, false);
+        break;
+      case 'typing':
+        $('typing').hidden = false;
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(hideTyping, 3000);
+        break;
+      case 'online':
+        $('online').textContent = '지금 접속 중 · ' + msg.count + '명';
+        lastOnline = Number(msg.count) || 0;
+        refreshHealth();
+        break;
+      case 'resumed':
+        reconnectTries = 0;
+        setState('chatting', '연결됨');
+        showScreen('screenChat');
+        $('input').disabled = false;
+        $('sendBtn').disabled = false;
+        $('input').placeholder = '메시지를 입력하세요';
+        addSys('다시 연결됐어요.');
+        break;
+      case 'resume_failed':
+        giveUpReconnect();
+        break;
+      case 'partner_away':
+        hideTyping();
+        addSys('상대방 연결이 끊어졌어요. 잠시 기다려 주세요.');
+        break;
+      case 'partner_back':
+        addSys('상대방이 다시 연결됐어요.');
+        break;
+      case 'waiting_partner':
+        setState('chatting', '상대 재연결 대기');
+        showScreen('screenChat');
+        $('input').disabled = true;
+        $('sendBtn').disabled = true;
+        $('input').placeholder = '상대방이 다시 연결되는 중이에요';
+        addSys('서버가 재시작됐어요. 상대방이 다시 연결될 때까지 기다려 주세요.');
+        break;
+      case 'partner_left':
+        addSys('상대방이 나갔어요.');
+        hideTyping();
+        setState('idle', '상대 없음');
+        $('input').disabled = true;
+        $('sendBtn').disabled = true;
+        $('input').placeholder = '상대방이 나갔어요';
+        break;
+      case 'left':
+        setState('idle', '대기 중');
+        showScreen('screenRequests');
+        break;
+      case 'error':
+        if ($('screenBoard').classList.contains('active') || $('screenStart').classList.contains('active')) {
+          alert(msg.message);
+        } else if ($('screenRequests').classList.contains('active')) {
+          showToast(msg.message);
+        } else {
+          addSys(msg.message);
+        }
+        break;
+      case 'board_comment':
+        if (msg.item) {
+          cmtItems = [msg.item, ...cmtItems.filter((c) => c.cid !== msg.item.cid)];
+          if (subTab === 'cmt') markSeen('grass_seen_cmt');
+          renderInbox();
+        }
+        unreadMine++;
+        updateMineBtn();
+        showToast('내 글에 새 댓글이 달렸어요');
+        if ($('screenBoard').classList.contains('active')) loadBoard();
+        break;
+      case 'inbox':
+        cmtItems = msg.comments || [];
+        noteItems = msg.notes || [];
+        blockItems = msg.blocks || [];
+        renderInbox();
+        break;
+      case 'note':
+        noteItems = [msg.item, ...noteItems.filter((n) => n.mid !== msg.item.mid)];
+        if (subTab === 'note') markSeen('grass_seen_note');
+        renderInbox();
+        showToast('새 쪽지가 왔어요');
+        break;
+      case 'note_sent':
+        if (msg.item) {
+          noteItems = [...noteItems.filter((n) => n.mid !== msg.item.mid), msg.item];
+          renderInbox();
+        }
+        showToast('쪽지를 보냈어요');
+        break;
+      case 'board_requests':
+        requests = msg.items || [];
+        renderRequests();
+        break;
+      case 'board_request':
+        requests = requests.filter((r) => r.reqId !== msg.item.reqId);
+        requests.unshift(msg.item);
+        renderRequests();
+        showToast('새 대화 요청이 왔어요');
+        break;
+    }
+  }
+
+  // 브라우저마다 한 번 만들어 저장하는 익명 ID (같은 사람과 다시 매칭되는 걸 막는 데 씀)
+  function getClientId() {
+    try {
+      let id = localStorage.getItem('grass_client_id');
+      if (!id) {
+        id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('grass_client_id', id);
+      }
+      return id;
+    } catch {
+      return null;
+    }
+  }
+
+  function selectedTags() {
+    return [...document.querySelectorAll('#tags input:checked')].map((i) => i.value);
+  }
+
+  $('startBtn').addEventListener('click', () => {
+    selected = selectedTags();
+    clearLog();
+    connect(() => {
+      send({ type: 'join', interests: selected, clientId: getClientId() });
+    });
+  });
+
+  $('cancelBtn').addEventListener('click', () => {
+    send({ type: 'leave' });
+    setState('idle', '대기 중');
+    showScreen('screenRequests');
+  });
+
+  $('sendForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('input');
+    const text = input.value.trim();
+    if (!text || state !== 'chatting') return;
+    send({ type: 'msg', text });
+    addBubble(text, true);
+    input.value = '';
+  });
+
+  $('leaveBtn').addEventListener('click', () => {
+    if (state === 'chatting' && !confirm('대화를 나갈까요? 상대방과의 연결이 끊어져요.')) return;
+    send({ type: 'leave' });
+    hideTyping();
+    setState('idle', '대기 중');
+    showScreen('screenRequests');
+    clearLog();
+  });
+
+  // ---- 익명 게시판 ----
+  let boardFilter = '';
+  let searchQuery = '';
+  const pickedTags = new Set();
+
+  function chip(label, on, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tag-chip' + (on ? ' on' : '');
+    b.textContent = label;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function renderPick() {
+    const list = $('tagDdList');
+    const btn = $('tagDdBtn');
+    list.textContent = '';
+    sortedInterests().forEach((tag) => {
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = pickedTags.has(tag);
+      box.addEventListener('change', () => {
+        if (box.checked) {
+          if (pickedTags.size >= 3) {
+            box.checked = false;
+            alert('관심사는 최대 3개까지 고를 수 있어요.');
+            return;
+          }
+          pickedTags.add(tag);
+        } else {
+          pickedTags.delete(tag);
+        }
+        renderPickLabel();
+      });
+      label.append(box, document.createTextNode(' ' + tag));
+      list.append(label);
+    });
+    renderPickLabel();
+  }
+
+  function renderPickLabel() {
+    const names = [...pickedTags].join(', ');
+    $('tagDdBtn').textContent = (names || '관심사 고르기') + ' (' + pickedTags.size + '/3) ▾';
+  }
+
+  $('tagDdBtn').addEventListener('click', () => {
+    const list = $('tagDdList');
+    list.hidden = !list.hidden;
+  });
+
+  function renderFilter() {
+    const sel = $('boardFilter');
+    sel.textContent = '';
+    ['', ...sortedInterests()].forEach((tag) => {
+      const opt = document.createElement('option');
+      opt.value = tag;
+      opt.textContent = tag || '전체 보기';
+      sel.append(opt);
+    });
+    sel.value = boardFilter;
+    sel.onchange = () => {
+      boardFilter = sel.value;
+      loadBoard();
+    };
+  }
+
+  renderPick();
+  renderFilter();
+
+  function timeAgo(at) {
+    const min = Math.floor((Date.now() - at) / 60000);
+    if (min < 1) return '방금';
+    if (min < 60) return min + '분 전';
+    return Math.floor(min / 60) + '시간 전';
+  }
+
+  let boardAds = [];
+  async function loadAds(placement) {
+    try {
+      const r = await fetch('/api/ads?placement=' + placement, { cache: 'no-store' });
+      const d = await r.json();
+      return d.ads || [];
+    } catch {
+      return [];
+    }
+  }
+  // 광고는 보는 사람마다 다음 광고가 돌아가도록, 브라우저에 순서만 기억해 둡니다
+  // 팝업: 이 기기에서 광고를 저장된 순서대로 돌리고, 끝까지 가면 처음부터 다시 돕니다
+  function pickPopupAd(ads) {
+    let cur = 0;
+    try { cur = Number(localStorage.getItem('grass_ad_popup_cursor')) || 0; } catch {}
+    const ad = ads[cur % ads.length];
+    try { localStorage.setItem('grass_ad_popup_cursor', String(cur + 1)); } catch {}
+    return ad;
+  }
+  function sendImpression(id, placement) {
+    fetch('/api/ad-impression', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, placement }),
+    }).catch(() => {});
+  }
+  const seenAdObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      seenAdObserver.unobserve(en.target);
+      sendImpression(en.target.dataset.adId, en.target.dataset.placement);
+    });
+  }, { threshold: 0.5 }) : null;
+  // 서버 운영비 안내 문구 (광고 카드 맨 위에 들어감)
+  function makeOpNotice() {
+    const notice = document.createElement('p');
+    notice.className = 'ad-pop-notice';
+    notice.append('서버 운영비 마련용 광고! 광고 문의는 ');
+    const link = document.createElement('a');
+    link.href = 'https://x.com/AlwaysEverrrr';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = '@AlwaysEverrrr';
+    notice.append(link);
+    return notice;
+  }
+  function adCardEl(ad, placement) {
+    const card = document.createElement('div');
+    card.className = 'ad-card';
+    card.dataset.adId = ad.id;
+    card.dataset.placement = placement;
+    const useP = placement === 'popup' && !!ad.titleP;
+    const titleText = useP ? ad.titleP : ad.title;
+    const bodyText = useP ? ad.bodyP : ad.body;
+    let tag;
+    if (placement === 'board') {
+      tag = makeOpNotice();
+    } else {
+      tag = document.createElement('div');
+      tag.className = 'ad-tag';
+      tag.textContent = '광고';
+    }
+    const img = document.createElement('img');
+    img.src = '/api/ad-img/' + ad.id + '?p=' + placement + '&v=' + ad.v;
+    img.alt = '';
+    const title = document.createElement('div');
+    title.className = 'ad-title';
+    title.textContent = titleText;
+    card.append(tag, img, title);
+    if (bodyText) {
+      const body = document.createElement('div');
+      body.className = 'ad-body';
+      body.textContent = bodyText;
+      card.append(body);
+    }
+    return card;
+  }
+
+  // 게시글 중간 광고: 광고를 섞어서 한 바퀴 돌 때까지 같은 광고가 연달아 나오지 않게 합니다
+  function makeBoardPicker(ads) {
+    let deck = [];
+    let last = null;
+    return () => {
+      if (!deck.length) {
+        deck = ads.slice();
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        // 바로 전에 나온 광고가 맨 앞에 오지 않도록 맞바꿉니다
+        if (deck.length > 1 && deck[0] === last) [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+      }
+      last = deck.shift();
+      return last;
+    };
+  }
+  function renderBoard(posts) {
+    const list = $('boardList');
+    list.textContent = '';
+    const nextBoardAd = makeBoardPicker(boardAds);
+    if (!posts.length) {
+      const empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.textContent = '아직 글이 없어요. 첫 글을 남겨 보세요.';
+      list.append(empty);
+      return;
+    }
+    const clampItems = [];
+    posts.forEach((p, i) => {
+      const item = document.createElement('div');
+      item.className = 'board-item';
+      const meta = document.createElement('div');
+      meta.className = 'board-meta';
+      const left = document.createElement('span');
+      left.textContent = p.nick + (p.tags && p.tags.length ? ' · ' + p.tags.join(' · ') : '');
+      const right = document.createElement('span');
+      right.textContent = timeAgo(p.at);
+      meta.append(left, right);
+      const text = document.createElement('div');
+      text.className = 'board-text';
+      text.textContent = p.text;
+      text.classList.add('clamped');
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'more-btn';
+      more.hidden = true;
+      more.textContent = '더 보기';
+      more.addEventListener('click', () => {
+        const open = text.classList.toggle('clamped');
+        more.textContent = open ? '더 보기' : '접기';
+      });
+      clampItems.push({ text, more });
+      const actions = document.createElement('div');
+      actions.className = 'board-actions';
+      const chatBtn = document.createElement('button');
+      chatBtn.className = 'board-chat';
+      chatBtn.textContent = '채팅 신청';
+      chatBtn.addEventListener('click', () => {
+        connect(() => send({ type: 'board_chat', postId: p.id }));
+      });
+      const report = document.createElement('button');
+      report.className = 'board-report';
+      report.textContent = '신고';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'board-report';
+      delBtn.textContent = '삭제';
+      delBtn.addEventListener('click', async () => {
+        if (!confirm('이 글을 지울까요? 지운 글은 되돌릴 수 없어요.')) return;
+        const res = await fetch('/api/board/' + p.id + '/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientId: getClientId() }),
+        });
+        if (!res.ok) {
+          alert('글을 지우지 못했어요. 다시 해 주세요.');
+          return;
+        }
+        try {
+          localStorage.setItem('grass_own_posts', JSON.stringify(ownPosts().filter((x) => x !== p.id)));
+        } catch {}
+        loadBoard();
+      });
+      report.addEventListener('click', async () => {
+        await fetch('/api/board/' + p.id + '/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientId: getClientId() }),
+        });
+        alert('신고했어요. 신고가 여러 번 쌓이면 글이 숨겨져요.');
+        loadBoard();
+      });
+      const commentBox = document.createElement('div');
+      commentBox.className = 'board-comments';
+      // 댓글이 있으면 처음부터 펼쳐 두고, 없으면 버튼을 눌러야 펼쳐져요
+      commentBox.hidden = true;
+      renderComments(p.id, commentBox, p.recent || []);
+      const commentToggle = document.createElement('button');
+      commentToggle.className = 'board-report';
+      const countLabel = () => (p.comments > 0 ? '댓글 ' + p.comments + '개 보기' : '댓글 쓰기');
+      commentToggle.textContent = countLabel();
+      commentToggle.addEventListener('click', async () => {
+        commentBox.hidden = !commentBox.hidden;
+        commentToggle.textContent = commentBox.hidden ? countLabel() : '댓글 접기';
+        if (!commentBox.hidden) await loadComments(p.id, commentBox);
+      });
+      const noteFormP = inlineForm('쪽지 내용', (t) => connect(() => send({ type: 'note_send', postId: p.id, text: t })));
+      const noteBtnP = mkBtn('쪽지', 'board-report', () => { noteFormP.hidden = !noteFormP.hidden; });
+      if (ownPosts().includes(p.id)) {
+        actions.append(chatBtn, commentToggle, delBtn, report);
+      } else {
+        actions.append(chatBtn, commentToggle, noteBtnP, report);
+      }
+      item.append(meta, text, more, actions, noteFormP, commentBox);
+      list.append(item);
+      // 글 15개마다 광고 한 칸
+      if ((i + 1) % 15 === 0 && boardAds.length) {
+        const ad = nextBoardAd();
+        const card = adCardEl(ad, 'board');
+        list.append(card);
+        if (seenAdObserver) seenAdObserver.observe(card);
+        else sendImpression(ad.id, 'board');
+      }
+    });
+    // 줄 수가 넘칠 때만 '더 보기'를 보여 준다
+    clampItems.forEach(({ text, more }) => {
+      more.hidden = text.scrollHeight <= text.clientHeight + 1;
+    });
+  }
+
+  // 가나다순 정렬: 한글 먼저, 영어와 숫자로 시작하는 항목은 뒤로
+  function sortedInterests() {
+    const isLatin = (t) => /^[A-Za-z0-9]/.test(t);
+    return [...INTERESTS].sort((a, b) => {
+      if (isLatin(a) !== isLatin(b)) return isLatin(a) ? 1 : -1;
+      return a.localeCompare(b, 'ko');
+    });
+  }
+  function ownPosts() {
+    try {
+      return JSON.parse(localStorage.getItem('grass_own_posts') || '[]');
+    } catch {
+      return [];
+    }
+  }
+  function rememberOwnPost(id) {
+    if (!id) return;
+    try {
+      const list = ownPosts().filter((x) => x !== id);
+      list.push(id);
+      localStorage.setItem('grass_own_posts', JSON.stringify(list.slice(-300)));
+    } catch {}
+  }
+
+  function renderComments(postId, box, list) {
+    box.textContent = '';
+    const isMine = ownPosts().includes(postId);
+    list.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'comment';
+      const who = document.createElement('b');
+      who.textContent = c.nick;
+      row.append(who, document.createTextNode(c.text));
+      if (isMine && c.cid) {
+        const chatBtn = document.createElement('button');
+        chatBtn.type = 'button';
+        chatBtn.className = 'comment-chat';
+        chatBtn.textContent = '채팅 신청';
+        chatBtn.addEventListener('click', () => {
+          connect(() => send({ type: 'comment_chat', postId, commentId: c.cid }));
+        });
+        row.append(chatBtn);
+      }
+      if (c.cid) {
+        const nf = inlineForm('쪽지 내용', (text) => connect(() => send({ type: 'note_send', postId, commentId: c.cid, text })));
+        row.append(mkBtn('쪽지', 'comment-chat', () => { nf.hidden = !nf.hidden; }));
+        box.append(row, nf);
+      } else {
+        box.append(row);
+      }
+    });
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.textContent = '아직 댓글이 없어요.';
+      box.append(empty);
+    }
+    const form = document.createElement('form');
+    form.className = 'comment-form';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 200;
+    input.placeholder = '댓글을 입력하세요';
+    input.autocomplete = 'off';
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.textContent = '등록';
+    form.append(input, submit);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const r = await fetch('/api/board/' + postId + '/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: getClientId(), text }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        alert(d.error || '댓글을 올리지 못했어요.');
+        return;
+      }
+      loadComments(postId, box);
+    });
+    box.append(form);
+  }
+
+  // 펼칠 때 최신 댓글을 다시 받아와요
+  async function loadComments(postId, box) {
+    const res = await fetch('/api/board/' + postId + '/comments');
+    const data = await res.json();
+    renderComments(postId, box, data.comments || []);
+  }
+
+  let mineMode = false;
+  let unreadMine = 0;
+  let toastTimer = null;
+
+  function updateMineBtn() {
+    const btn = $('mineBtn');
+    btn.classList.toggle('on', mineMode);
+    btn.textContent = mineMode
+      ? '전체 글 보기'
+      : '내 글만 보기' + (unreadMine ? ' (' + unreadMine + ')' : '');
+  }
+
+  function showToast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+  }
+
+  $('mineBtn').addEventListener('click', () => {
+    mineMode = !mineMode;
+    unreadMine = 0;
+    updateMineBtn();
+    loadBoard();
+  });
+
+  const HAEJ_TAGS = ['해쩜', '마블', '스타워즈', '해외밴드'];
+  async function loadBoard() {
+    $('haejBanner').hidden = !HAEJ_TAGS.includes(boardFilter);
+    const label = boardFilter === '해외밴드' ? '해외밴드' : '해쩜';
+    $('haejTitle').textContent = label + ' 트친 찾기는 전용 사이트에서 더 편해요';
+    $('haejBody').textContent = label + ' 트친을 찾는다면 전용 사이트에서 랜덤 채팅/트친장터 기능을 사용해보세요.';
+    $('boardList').textContent = '불러오는 중...';
+    try {
+      const params = [];
+      if (boardFilter) params.push('tag=' + encodeURIComponent(boardFilter));
+      if (mineMode) params.push('mine=1');
+      const headers = mineMode ? { 'X-Client-Id': getClientId() } : {};
+      const url = searchQuery
+        ? '/api/board/search?q=' + encodeURIComponent(searchQuery)
+        : '/api/board' + (params.length ? '?' + params.join('&') : '');
+      const res = await fetch(url, { headers });
+      const data = await res.json();
+      if (!res.ok) {
+        $('boardList').textContent = data.error || '검색하지 못했어요.';
+        return;
+      }
+      boardAds = await loadAds('board');
+      renderBoard(data.posts || []);
+    } catch {
+      $('boardList').textContent = '게시판을 불러오지 못했어요.';
+    }
+  }
+
+  $('boardOpenBtn').addEventListener('click', () => {
+    showScreen('screenBoard');
+    loadBoard();
+  });
+
+  // 탭 이동과 글쓰기 화면 전환
+  $('searchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    searchQuery = $('searchInput').value.trim();
+    loadBoard();
+  });
+  $('searchClear').addEventListener('click', () => {
+    $('searchInput').value = '';
+    searchQuery = '';
+    loadBoard();
+  });
+  $('tabRequests').addEventListener('click', () => showScreen('screenRequests'));
+  $('tabBoard').addEventListener('click', () => {
+    showScreen('screenBoard');
+    loadBoard();
+  });
+  $('writeOpenBtn').addEventListener('click', () => showScreen('screenWrite'));
+
+  $('writeBackBtn').addEventListener('click', () => showScreen('screenBoard'));
+
+  $('boardText').addEventListener('input', () => {
+    $('boardCount').textContent = $('boardText').value.length + '/200';
+  });
+
+  $('boardForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = $('boardText').value.trim();
+    if (!pickedTags.size) {
+      alert('관심사를 1~3개 골라 주세요.');
+      return;
+    }
+    if (!text) return;
+    const res = await fetch('/api/board', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId: getClientId(), tags: [...pickedTags], text }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || '글을 올리지 못했어요.');
+      return;
+    }
+    rememberOwnPost(data.id);
+    pickedTags.clear();
+    renderPick();
+    $('boardText').value = '';
+    $('boardCount').textContent = '0/200';
+    showScreen('screenBoard');
+    loadBoard();
+  });
+
+  // 처음 들어올 때 바로 연결해서 접속자 수를 받아요
+  connect(() => {});
+
+  // 폰에서 앱 전환 후 돌아오면 끊긴 연결을 다시 맞춰요
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (state === 'idle' && (!ws || ws.readyState > 1)) {
+      connect(() => {});
+    }
+  });
+  // 입장 시 광고 팝업 (하루 한 번)
+  loadPopupAds();
+  // 팝업 광고는 하루에 한 번만 띄웁니다
+  function loadPopupAds() {
+    // 들어올 때마다 보여 줍니다 (하루 한 번 제한 없음)
+    loadAds('popup').then((ads) => {
+      if (!ads.length) return;
+      const ad = pickPopupAd(ads);
+      const wrap = document.createElement('div');
+      wrap.className = 'ad-pop';
+      const box = document.createElement('div');
+      box.className = 'ad-pop-box';
+      const notice = document.createElement('p');
+      notice.className = 'ad-pop-notice';
+      notice.append('서버 운영비 마련용 광고! 광고 문의는 ');
+      const link = document.createElement('a');
+      link.href = 'https://x.com/AlwaysEverrrr';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = '@AlwaysEverrrr';
+      notice.append(link);
+      const card = adCardEl(ad, 'popup');
+      card.querySelector('.ad-tag').remove();
+      card.prepend(notice);
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'ad-pop-close';
+      close.textContent = '닫기';
+      close.addEventListener('click', () => wrap.remove());
+      box.append(card, close);
+      wrap.append(box);
+      document.body.append(wrap);
+      sendImpression(ad.id, 'popup');
+    });
+  }
+
+  // 접속자 수를 10초마다 직접 불러옴 (웹소켓 메시지가 빠져도 숫자가 나오게)
+  async function pollOnline() {
+    try {
+      const res = await fetch('/api/online', { cache: 'no-store' });
+      const data = await res.json();
+      lastOnline = Number(data.count) || 0;
+      refreshHealth();
+      renderCounts(data);
+    } catch {}
+  }
+  function renderCounts(data) {
+    const on = $('countOnline');
+    on.hidden = !lastOnline;
+    on.textContent = '';
+    const b = document.createElement('b');
+    b.textContent = lastOnline + '명';
+    on.append(b, '의 트친들이 새로운 트친을 찾고 있어요');
+    const posts = $('countPosts');
+    posts.textContent = '';
+    if (data.recent === undefined) return;
+    posts.append('최근 5분 올라온 글 ');
+    const r = document.createElement('b');
+    r.textContent = data.recent + '개';
+    posts.append(r, ' · 전체 글 ');
+    const t = document.createElement('b');
+    t.textContent = data.total + '개';
+    posts.append(t);
+  }
+  pollOnline();
+  setInterval(pollOnline, 10000);
+
+  loadBoard();
+})();
+</script>
+</body>

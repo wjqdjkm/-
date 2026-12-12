@@ -1,0 +1,8 @@
+{
+  "name": "Remix 화산귀환 트친 만들기",
+  "description": "화산귀환을 파는 트친을 만들어 보자!",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

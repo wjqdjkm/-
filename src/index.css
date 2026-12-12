@@ -1,0 +1,256 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --bg: #fff1f4;
+  --card: #ffffff;
+  --surface-alt: #ffe5eb;
+  --text: #3f0e1c;
+  --muted: #8a4a5a;
+  --accent: #e11d48;
+  --accent-dark: #be123c;
+  --accent-soft: #ffdae3;
+  --warm: #ff9eb5;
+  --warm-hover: #ff86a3;
+  --warm-text: #4a0c1d;
+  --line: #f5c2cf;
+  --danger: #b91c1c;
+}
+
+.dark {
+  --bg: #1d0d13;
+  --card: #2a141c;
+  --surface-alt: #361b25;
+  --text: #fff1f4;
+  --muted: #d79ca9;
+  --accent: #f43f5e;
+  --accent-dark: #e11d48;
+  --accent-soft: #481d2b;
+  --warm: #f9a8c0;
+  --warm-hover: #fbc1d2;
+  --warm-text: #3f0a19;
+  --line: #4c2331;
+  --danger: #f87171;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    color: var(--text);
+  }
+
+  body {
+    background:
+      radial-gradient(860px 480px at 12% -8%, rgba(255, 158, 181, 0.34), transparent 60%),
+      radial-gradient(760px 460px at 94% 108%, rgba(225, 29, 72, 0.14), transparent 60%),
+      var(--bg);
+  }
+
+  .dark body {
+    background:
+      radial-gradient(860px 480px at 12% -8%, rgba(249, 168, 192, 0.14), transparent 60%),
+      radial-gradient(760px 460px at 94% 108%, rgba(244, 63, 94, 0.14), transparent 60%),
+      var(--bg);
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.tactile-cta {
+  background: var(--warm);
+  color: var(--warm-text);
+  box-shadow: 0 3px 0 var(--accent-dark);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+
+.tactile-cta:hover:not(:disabled) {
+  background: var(--warm-hover);
+}
+
+.tactile-cta:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--accent-dark);
+}
+
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(225, 29, 72, 0.25) transparent;
+}
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(225, 29, 72, 0.25);
+  border-radius: 9999px;
+}
+
+@keyframes plum-fall {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(0deg) scaleX(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(calc(var(--drift-x, 40px) * 0.35 + 18px), 28vh, 0)
+      rotate(calc(110deg * var(--spin-dir, 1))) scaleX(0.75);
+  }
+  60% {
+    transform: translate3d(calc(var(--drift-x, 40px) * 0.7 - 16px), 62vh, 0)
+      rotate(calc(240deg * var(--spin-dir, 1))) scaleX(1);
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 40px), 108vh, 0)
+      rotate(calc(380deg * var(--spin-dir, 1))) scaleX(0.7);
+    opacity: 0;
+  }
+}
+
+.plum-petal {
+  animation-name: plum-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@font-face {
+  font-family: "KimjungchulScript";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302_01@1.0/KimjungchulScript-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@keyframes overlay-bg-seq {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes crest-bloom-seq {
+  0% {
+    opacity: 0;
+    transform: scale(0.22);
+    filter: blur(4px);
+  }
+  36% {
+    opacity: 1;
+    transform: scale(1.1);
+    filter: blur(0px);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1.12);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+    filter: blur(3px);
+  }
+}
+
+@keyframes crest-text-seq {
+  0%,
+  38% {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(3px);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+    filter: blur(3px);
+  }
+}
+
+.plum-overlay-bg {
+  animation: overlay-bg-seq 3.8s ease-in-out forwards;
+}
+
+.plum-overlay-crest {
+  animation: crest-bloom-seq 3.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.plum-overlay-text {
+  font-family: "KimjungchulScript", "IBM Plex Sans KR", serif;
+  font-weight: 400;
+  font-size: clamp(4rem, 13.5vw, 7.2rem);
+  letter-spacing: 0.12em;
+  text-shadow:
+    0 2px 20px rgba(0, 0, 0, 0.9),
+    0 0 10px rgba(0, 0, 0, 0.7);
+  animation: crest-text-seq 3.8s ease-out forwards;
+}
+
+@keyframes typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
